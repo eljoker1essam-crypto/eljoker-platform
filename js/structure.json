@@ -18,14 +18,6 @@
       "order": 3
     },
     {
-      "id": "chemistry",
-      "facultyId": "science",
-      "name": "كيميا",
-      "icon": "🧪",
-      "description": "",
-      "order": 4
-    },
-    {
       "id": "food",
       "facultyId": "science",
       "name": "صناعة وأغذية",
