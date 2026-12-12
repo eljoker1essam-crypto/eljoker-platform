@@ -1,0 +1,69 @@
+{
+  "faculties": [
+    {
+      "id": "science",
+      "name": "كلية الزراعة عين شمس",
+      "icon": "🥬🌽",
+      "description": "ملخصات مواد كلية الزراعة — سكاشن ومحاضرات وخرائط ذهنية",
+      "order": 1
+    }
+  ],
+  "subjects": [
+    {
+      "id": "math",
+      "facultyId": "science",
+      "name": "رياضة",
+      "icon": "∑",
+      "description": "",
+      "order": 1
+    },
+    {
+      "id": "zoology",
+      "facultyId": "science",
+      "name": "علم حيوان",
+      "icon": "🦁",
+      "description": "",
+      "order": 2
+    },
+    {
+      "id": "botany",
+      "facultyId": "science",
+      "name": "علم نبات",
+      "icon": "🌿",
+      "description": "",
+      "order": 3
+    },
+    {
+      "id": "chemistry",
+      "facultyId": "science",
+      "name": "كيميا",
+      "icon": "🧪",
+      "description": "",
+      "order": 4
+    },
+    {
+      "id": "food",
+      "facultyId": "science",
+      "name": "صناعة وأغذية",
+      "icon": "🏭",
+      "description": "",
+      "order": 5
+    },
+    {
+      "id": "weather",
+      "facultyId": "science",
+      "name": "طبيعة وأرصاد جوية",
+      "icon": "🌦️",
+      "description": "",
+      "order": 6
+    },
+    {
+      "id": "society",
+      "facultyId": "science",
+      "name": "قضايا مجتمعية",
+      "icon": "🏛️",
+      "description": "",
+      "order": 7
+    }
+  ]
+}
