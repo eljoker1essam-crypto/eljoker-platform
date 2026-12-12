@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرئيسية | منصة الجوكر</title>
+  <meta name="description" content="منصة الجوكر لملخصات السكاشن والمحاضرات">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="moon" aria-hidden="true"><div class="moon-glow"></div></div>
+
+  <header class="topbar">
+    <a href="index.html" class="logo">
+      <span class="logo-card">🃏</span>
+      <span class="logo-text">الجوكر</span>
+    </a>
+    <nav class="topnav" id="topnav"></nav>
+    <nav class="sections-nav" aria-label="كليات المنصة">
+      <a href="index.html#faculties">🏛️ الكليات</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>🃏 منصة الجوكر</h1>
+      <p>ملخصات السكاشن والمحاضرات والخرائط الذهنية تحت سماء الليل… اختر كليتك ومادتك وابدأ 🌙</p>
+    </section>
+    <div id="welcome-slot"></div>
+    <div id="announcement-slot"></div>
+    <div id="poll-slot"></div>
+    <h2 class="cat-title" id="faculties">🏛️ كليات المنصة</h2>
+    <div class="grid grid-top" id="faculties-grid"><div class="empty">جارٍ التحميل…</div></div>
+    <h2 class="cat-title">🆕 أحدث الملفات</h2>
+    <div class="grid grid-top" id="latest-grid"><div class="empty">جارٍ التحميل…</div></div>
+    <section id="contact"><div id="contact-slot"></div></section>
+  </main>
+
+  <footer class="footer">
+    <p>منصة <strong>الجوكر</strong> — ملخصات سكاشن ومحاضرات 🌙</p>
+  </footer>
+
+  <!-- أفاتار الجوكر التفاعلي -->
+  <div id="joker-avatar" title="الجوكر"></div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/stars.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
