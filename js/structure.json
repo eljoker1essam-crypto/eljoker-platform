@@ -10,14 +10,6 @@
   ],
   "subjects": [
     {
-      "id": "zoology",
-      "facultyId": "science",
-      "name": "علم حيوان",
-      "icon": "🦁",
-      "description": "",
-      "order": 2
-    },
-    {
       "id": "botany",
       "facultyId": "science",
       "name": "علم نبات",
@@ -64,6 +56,14 @@
       "icon": "📘",
       "description": "",
       "order": 8
+    },
+    {
+      "id": "sub-mxkrc3v2-7rz9",
+      "facultyId": "science",
+      "name": "علم حيوان",
+      "icon": "🦁",
+      "description": "",
+      "order": 9
     }
   ]
 }
