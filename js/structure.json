@@ -56,6 +56,14 @@
       "icon": "🏛️",
       "description": "",
       "order": 7
+    },
+    {
+      "id": "sub-mxkrb86e-duh7",
+      "facultyId": "science",
+      "name": "رياضة",
+      "icon": "📘",
+      "description": "",
+      "order": 8
     }
   ]
 }
