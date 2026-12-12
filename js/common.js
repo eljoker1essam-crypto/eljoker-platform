@@ -268,7 +268,10 @@
 
   renderNav();
   renderWelcome(document.getElementById('welcome-slot'));
-  renderAnnouncement(document.getElementById('announcement-slot'));
+  // رسالة الأدمن ممكن تيجي من js/announcement.json في الريبو، فبنستنى التحميل
+  S.ready.then(function () {
+    renderAnnouncement(document.getElementById('announcement-slot'));
+  });
   renderContactForm(document.getElementById('contact-slot'));
 
   window.Joker = {

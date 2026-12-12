@@ -22,5 +22,6 @@
       : '<div class="empty">لا توجد ملفات بعد… قريبًا بإذن الله 🌙</div>';
 
     J.renderPoll(document.getElementById('poll-slot'));
+
   });
 })();

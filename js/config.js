@@ -25,5 +25,12 @@ window.JOKER_CONFIG = {
   // الأيقونات اللي تحت على الشمال في كل صفحة بتودي للروابط دي.
   // عشان تغيّر الرقم: عدّل الرابطين دول بس.
   CONTACT_WHATSAPP: 'https://wa.me/201108246317',
-  CONTACT_TELEGRAM: 'https://t.me/+201108246317'
+  CONTACT_TELEGRAM: 'https://t.me/+201108246317',
+
+  // ===== ربط لوحة الأدمن بجيت هاب (حفظ التعديلات على الموقع) =====
+  // دي بيانات الريبو اللي الموقع منشور منه. المفتاح (Token) نفسه مش بيتحط هنا
+  // أبدًا: الأدمن بيلصقه في لوحة الأدمن وبيتحفظ في متصفحه بس.
+  GITHUB_OWNER: 'eljoker1essam-crypto',
+  GITHUB_REPO: 'eljoker-platform',
+  GITHUB_BRANCH: 'main'
 };

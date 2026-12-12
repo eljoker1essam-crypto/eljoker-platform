@@ -1,8 +1,9 @@
-// ===== طبقة البيانات — النسخة المحلية (من غير سيرفر) =====
-// كل حاجة بتتخزن في متصفحك على جهازك بس:
-// - الحسابات والملفات (بياناتها) والاستفتاءات والأصوات: localStorage
-// - الملفات المرفوعة نفسها: IndexedDB
-// عشان كده المنصة بتشتغل بمجرد فتح index.html، من غير تنزيل أي برامج.
+// ===== طبقة البيانات =====
+// من غير ربط جيت هاب: كل حاجة في متصفحك على جهازك بس (localStorage/IndexedDB)،
+// والمنصة بتشتغل بمجرد فتح index.html من غير تنزيل أي برامج.
+// مع ربط جيت هاب من لوحة الأدمن (js/github.js): رفع/تعديل/حذف الملفات
+// والكليات والمواد ورسالة الأدمن بيتحفظوا في الريبو ويتنشروا على الموقع.
+// الاستفتاءات ورسائل الجمهور بتفضل محلية على الجهاز.
 (function () {
   'use strict';
 
@@ -11,9 +12,9 @@
 
   // ===== هيكل المنصة: كلية ← مادة ← ملفات (سكاشن/محاضرات/خرائط ذهنية) =====
   // دي «البذرة» الافتراضية: كلية واحدة فيها المواد السبعة الأصلية.
-  // الأدمن يقدر يضيف/يعدّل/يحذف كليات ومواد من لوحة الأدمن، والتغييرات
-  // بتتخزن في متصفحه (localStorage). عشان الهيكل يبقى دائم لكل الزوار
-  // على GitHub Pages: عدّل البذرة دي هنا في الكود وارفع الملف على GitHub.
+  // الأدمن يقدر يضيف/يعدّل/يحذف كليات ومواد من لوحة الأدمن: مع ربط جيت هاب
+  // الهيكل بيتحفظ في js/structure.json في الريبو وبيوصل لكل الزوار،
+  // ومن غير ربط بيتحفظ في متصفح الأدمن بس (localStorage).
   var SEED_FACULTIES = [
     { id: 'science', name: 'كلية العلوم', icon: '🔬',
       description: 'ملخصات مواد كلية العلوم — سكاشن ومحاضرات وخرائط ذهنية', order: 1 }
@@ -81,6 +82,99 @@
   }
   function saveFaculties(list) { write('faculties', list); }
   function saveSubjects(list) { write('subjects', list); }
+
+  // ---------- ربط جيت هاب: حفظ التعديلات على الموقع ----------
+  function github() {
+    return (window.JokerGitHub && window.JokerGitHub.isConnected())
+      ? window.JokerGitHub : null;
+  }
+  function githubConnected() { return !!github(); }
+  // علامات «تعديل محلي لسه ما اتحفظش على جيت هاب» عشان التحميل من الريبو
+  // ما يمسحش شغل الأدمن المحلي قبل ما يربط المفتاح
+  function markDirty(key) { try { localStorage.setItem('joker_' + key, '1'); } catch (e) {} }
+  function clearDirty(key) { try { localStorage.removeItem('joker_' + key); } catch (e) {} }
+  function isDirty(key) {
+    try { return localStorage.getItem('joker_' + key) === '1'; } catch (e) { return false; }
+  }
+  // حفظ هيكل الكليات والمواد في js/structure.json في الريبو
+  function pushStructure() {
+    var gh = github();
+    if (!gh) { markDirty('structure_dirty'); return Promise.resolve(false); }
+    var payload = JSON.stringify(
+      { faculties: faculties(), subjects: subjects() }, null, 2) + '\n';
+    return gh.upsertTextFile('js/structure.json', payload,
+      'تحديث الكليات والمواد من لوحة الأدمن').then(function () {
+        clearDirty('structure_dirty');
+        return true;
+      }).catch(function (err) {
+        markDirty('structure_dirty');
+        throw new Error('التعديل اتحفظ في متصفحك بس، والحفظ على جيت هاب فشل: ' + err.message);
+      });
+  }
+  function structureSaved(result) {
+    return pushStructure().then(function () { return result; });
+  }
+  // تحميل الهيكل ورسالة الأدمن من الريبو (للزوار والأدمن) مع رجوع آمن للمحلي
+  function fetchJson(path) {
+    if (typeof fetch === 'undefined') return Promise.resolve(null);
+    if (typeof location !== 'undefined' && location.protocol === 'file:') {
+      return Promise.resolve(null);
+    }
+    return fetch(path + '?v=' + Date.now(), { cache: 'no-cache' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .catch(function () { return null; });
+  }
+  function loadRemote() {
+    return Promise.all([
+      fetchJson('js/structure.json'),
+      fetchJson('js/announcement.json'),
+      fetchJson('js/poll.json')
+    ]).then(function (results) {
+      var structure = results[0];
+      var ann = results[1];
+      var remotePoll = results[2];
+      if (structure && Array.isArray(structure.faculties) &&
+          Array.isArray(structure.subjects) && structure.faculties.length &&
+          !isDirty('structure_dirty')) {
+        saveFaculties(structure.faculties);
+        saveSubjects(structure.subjects);
+      }
+      if (ann && typeof ann === 'object' && !isDirty('announcement_dirty')) {
+        if (ann.deleted || !ann.title) localStorage.removeItem('joker_announcement');
+        else write('announcement', ann);
+      }
+      // الاستفتاء المنشور للجمهور من js/poll.json (السؤال والاختيارات بس؛
+      // عدّ الأصوات محلي لكل متصفح — الزوار مايقدروش يكتبوا في الريبو)
+      if (remotePoll && typeof remotePoll === 'object' && !isDirty('poll_dirty')) {
+        var list = polls();
+        if (remotePoll.deleted || !remotePoll.question) {
+          list.forEach(function (p) { p.isActive = false; });
+          write('polls', list);
+        } else {
+          var existing = list.filter(function (p) {
+            return p.id === remotePoll.id;
+          })[0];
+          list.forEach(function (p) { p.isActive = false; });
+          var merged = {
+            id: remotePoll.id,
+            question: remotePoll.question,
+            isActive: remotePoll.isActive !== false,
+            createdAt: remotePoll.createdAt || new Date().toISOString(),
+            voters: existing ? existing.voters : [],
+            options: (remotePoll.options || []).map(function (o) {
+              var old = existing && existing.options.filter(function (x) {
+                return x.id === o.id;
+              })[0];
+              return { id: o.id, label: o.label, votes: old ? old.votes : 0 };
+            })
+          };
+          if (existing) list[list.indexOf(existing)] = merged;
+          else list.unshift(merged);
+          write('polls', list);
+        }
+      }
+    }).catch(function () { /* المحلي يفضل شغال */ });
+  }
   function getFaculty(id) {
     return faculties().filter(function (f) { return f.id === String(id); })[0] || null;
   }
@@ -121,7 +215,7 @@
       }
       list.push(faculty);
       saveFaculties(list);
-      return Promise.resolve(faculty);
+      return structureSaved(faculty);
     } catch (e) { return Promise.reject(e); }
   }
   function updateFaculty(id, meta) {
@@ -136,7 +230,7 @@
       faculty.description = clean.description;
       if (clean.order != null) faculty.order = clean.order;
       saveFaculties(list);
-      return Promise.resolve(faculty);
+      return structureSaved(faculty);
     } catch (e) { return Promise.reject(e); }
   }
   function deleteFaculty(id) {
@@ -150,7 +244,7 @@
         ' مادة. احذف المواد أو انقلها لكلية تانية الأول.'));
     }
     saveFaculties(faculties().filter(function (f) { return f.id !== String(id); }));
-    return Promise.resolve();
+    return structureSaved();
   }
   function addSubject(meta) {
     if (!isAdmin()) return Promise.reject(new Error('إضافة المواد للأدمن فقط.'));
@@ -166,7 +260,7 @@
       }
       list.push(subject);
       saveSubjects(list);
-      return Promise.resolve(subject);
+      return structureSaved(subject);
     } catch (e) { return Promise.reject(e); }
   }
   function updateSubject(id, meta) {
@@ -184,7 +278,7 @@
       subject.facultyId = facultyId;
       if (clean.order != null) subject.order = clean.order;
       saveSubjects(list);
-      return Promise.resolve(subject);
+      return structureSaved(subject);
     } catch (e) { return Promise.reject(e); }
   }
   function deleteSubject(id) {
@@ -198,7 +292,7 @@
         ' ملف. احذف الملفات أو انقلها لمادة تانية الأول.'));
     }
     saveSubjects(subjects().filter(function (x) { return x.id !== String(id); }));
-    return Promise.resolve();
+    return structureSaved();
   }
   function subjectCounts() {
     var all = listFiles();
@@ -508,21 +602,23 @@
 
   // ---------- كتالوج الملفات المنشورة للكل (js/data.js) ----------
   // دي الملفات اللي في مجلد files/ على GitHub Pages، وكل الزوار يقدروا ينزّلوها.
-  // تعديلات الأدمن على ملفات الكتالوج (js/data.js) بتتخزن في المتصفح ده بس،
-  // لأن ملف data.js نفسه مش بيتعدّل من المتصفح على الاستضافة الثابتة.
-  // التعديل/الحذف الدائم لكل الزوار = تعديل js/data.js ومجلد files/ في الريبو.
+  // مع ربط جيت هاب: تعديل/حذف ملفات الكتالوج بيتحفظ في الريبو نفسه.
+  // من غير ربط: التعديل/الإخفاء في متصفح الأدمن بس (overrides محلية).
   function catalogOverrides() { return read('catalogOverrides', {}); }
   function catalogFiles() {
     var cat = window.JOKER_CATALOG || [];
     var stats = read('catalogStats', {});
     var overrides = catalogOverrides();
     return cat.map(function (entry, i) {
-      var id = 'cat-' + (i + 1);
+      // معرف ثابت لو المدخل له id (ملفات اترفعت من لوحة الأدمن)، وإلا بالترتيب
+      var id = 'cat-' + (entry.id || (i + 1));
       var ov = overrides[id] || {};
       if (ov.hidden) return null;
       var st = stats[id] || { views: 0, downloads: 0 };
       return decorate({
         id: id,
+        entryId: entry.id || null,
+        catalogIndex: i,
         title: ov.title != null ? ov.title : entry.title,
         description: ov.description != null ? ov.description : (entry.description || ''),
         subjectId: ov.subjectId || ov.section || entry.subjectId || entry.section,
@@ -564,6 +660,8 @@
     if (!validCategory(meta.category)) {
       return Promise.reject(new Error('اختر نوعًا صحيحًا للملف.'));
     }
+    var gh = github();
+    if (gh) return addFileToGitHub(gh, meta, blob, subjectId);
     var list = files();
     var id = list.reduce(function (m, f) { return Math.max(m, f.id); }, 0) + 1;
     var record = {
@@ -588,6 +686,81 @@
       throw new Error('مساحة تخزين المتصفح ممتلئة. جرّب ملفًا أصغر أو احذف ملفات قديمة.');
     });
   }
+  // رفع ملف لجيت هاب: الملف نفسه في files/ + مدخل جديد في كتالوج js/data.js
+  function blobToBase64(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      return window.JokerGitHub.bytesToBase64(new Uint8Array(buf));
+    });
+  }
+  function addFileToGitHub(gh, meta, blob, subjectId) {
+    var progress = typeof meta.onProgress === 'function' ? meta.onProgress : function () {};
+    var entryId = 'gh-' + Date.now().toString(36) + '-' +
+      Math.floor(Math.random() * 1e6).toString(36);
+    var fileName = gh.safeFileName(meta.originalName);
+    var path = 'files/' + fileName;
+    progress('جارٍ رفع الملف على جيت هاب…');
+    return blobToBase64(blob).then(function (b64) {
+      // التأكد إن الاسم مش مستخدم (اللاحقة الفريدة بتمنع التصادم غالبًا)
+      return gh.getFile(path).then(function () {
+        fileName = gh.safeFileName(meta.originalName,
+          Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36));
+        path = 'files/' + fileName;
+        return gh.putFile(path, b64, 'رفع ملف: ' + meta.title, null);
+      }).catch(function (err) {
+        if (err.status === 404) return gh.putFile(path, b64, 'رفع ملف: ' + meta.title, null);
+        throw err;
+      });
+    }).then(function () {
+      progress('جارٍ تحديث كتالوج الملفات…');
+      return gh.getFile('js/data.js');
+    }).then(function (cur) {
+      var entries = gh.parseCatalog(cur.content);
+      var entry = {
+        id: entryId,
+        title: meta.title,
+        description: meta.description || '',
+        subjectId: subjectId,
+        category: meta.category,
+        path: path,
+        date: new Date().toISOString().slice(0, 10),
+        size: blob.size
+      };
+      var next = gh.catalogAppend(entries, entry);
+      return gh.putTextFile('js/data.js', gh.serializeCatalog(next),
+        'إضافة ملف للكتالوج: ' + meta.title, cur.sha).then(function () {
+          // إظهار فوري في الواجهة من غير انتظار إعادة النشر
+          window.JOKER_CATALOG = next;
+          var shown = catalogFiles().filter(function (x) {
+            return x.entryId === entryId;
+          })[0];
+          return shown || decorate(Object.assign({}, entry, {
+            id: 'cat-' + entryId, entryId: entryId, isCatalog: true,
+            originalName: fileName, sizeBytes: blob.size,
+            views: 0, downloads: 0, createdAt: entry.date
+          }));
+        });
+    });
+  }
+  // تحديث كتالوج js/data.js على جيت هاب بتحويل معيّن، مع إظهار فوري محليًا
+  function updateCatalogOnGitHub(gh, transform, message) {
+    return gh.getFile('js/data.js').then(function (cur) {
+      var entries = gh.parseCatalog(cur.content);
+      var result = transform(entries);
+      return gh.putTextFile('js/data.js', gh.serializeCatalog(result.entries),
+        message, cur.sha).then(function () {
+          window.JOKER_CATALOG = result.entries;
+          return result;
+        });
+    });
+  }
+  function catalogRef(entry) {
+    return {
+      entryId: entry.entryId || null,
+      path: entry.path,
+      title: entry.title,
+      index: entry.catalogIndex
+    };
+  }
   // تعديل ملف (محلي أو من الكتالوج): العنوان والوصف والمادة والنوع.
   function updateFile(id, meta) {
     if (!isAdmin()) return Promise.reject(new Error('التعديل للأدمن فقط.'));
@@ -603,6 +776,20 @@
     if (String(id).indexOf('cat-') === 0) {
       var entry = catalogFiles().filter(function (x) { return x.id === String(id); })[0];
       if (!entry) return Promise.reject(new Error('الملف غير موجود.'));
+      var gh = github();
+      if (gh) {
+        return updateCatalogOnGitHub(gh, function (entries) {
+          return gh.catalogEdit(entries, catalogRef(entry), {
+            title: title, description: description,
+            subjectId: subjectId, category: meta.category
+          });
+        }, 'تعديل ملف في الكتالوج: ' + title).then(function () {
+          var overrides = catalogOverrides();
+          delete overrides[String(id)];
+          write('catalogOverrides', overrides);
+          return getFile(id, false);
+        });
+      }
       var overrides = catalogOverrides();
       overrides[String(id)] = {
         title: title, description: description,
@@ -625,7 +812,22 @@
   function deleteFile(id) {
     if (!isAdmin()) return Promise.reject(new Error('الحذف للأدمن فقط.'));
     if (String(id).indexOf('cat-') === 0) {
-      // إخفاء من المتصفح ده؛ الحذف الدائم للكل من js/data.js وfiles/ في الريبو
+      var entry = catalogFiles().filter(function (x) { return x.id === String(id); })[0];
+      var gh = github();
+      if (gh && entry) {
+        // حذف دائم: المدخل من الكتالوج + الملف نفسه من files/ لو مش مستخدم تاني
+        return updateCatalogOnGitHub(gh, function (entries) {
+          return gh.catalogRemove(entries, catalogRef(entry));
+        }, 'حذف ملف من الكتالوج: ' + entry.title).then(function (result) {
+          var overrides = catalogOverrides();
+          delete overrides[String(id)];
+          write('catalogOverrides', overrides);
+          if (result.pathStillUsed || !result.removed.path) return null;
+          return gh.deleteFileIfExists(result.removed.path,
+            'حذف ملف: ' + entry.title);
+        }).then(function () { return undefined; });
+      }
+      // من غير ربط: إخفاء من المتصفح ده بس
       var overrides = catalogOverrides();
       overrides[String(id)] = { hidden: true };
       write('catalogOverrides', overrides);
@@ -689,8 +891,9 @@
     }
     var list = polls();
     list.forEach(function (p) { p.isActive = false; });
-    var id = list.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
-    list.unshift({
+    // معرف فريد عبر الأجهزة عشان الاستفتاء المنشور مايتلخبطش مع تجريبي قديم
+    var id = Math.max(Date.now(), list.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1);
+    var poll = {
       id: id,
       question: question,
       isActive: true,
@@ -699,13 +902,35 @@
       options: options.map(function (label, i) {
         return { id: i + 1, label: label, votes: 0 };
       })
-    });
+    };
+    list.unshift(poll);
     write('polls', list);
-    return Promise.resolve(id);
+    return pushPoll(poll).then(function () { return id; });
+  }
+  // نشر تعريف الاستفتاء (سؤال/اختيارات) في js/poll.json عشان يظهر للجمهور.
+  // الأصوات نفسها بتتعدّ محليًا في متصفح كل زائر (صوت واحد لكل متصفح)؛
+  // إجمالي أصوات حقيقي عبر كل الزوار محتاج باك إند مجاني (Supabase/Firebase) لاحقًا.
+  function pushPoll(poll) {
+    var gh = github();
+    if (!gh) { markDirty('poll_dirty'); return Promise.resolve(false); }
+    var payload = poll ? {
+      id: poll.id, question: poll.question, isActive: true,
+      createdAt: poll.createdAt,
+      options: poll.options.map(function (o) { return { id: o.id, label: o.label }; })
+    } : { deleted: true, updatedAt: new Date().toISOString() };
+    return gh.upsertTextFile('js/poll.json',
+      JSON.stringify(payload, null, 2) + '\n', 'تحديث استفتاء الجمهور')
+      .then(function () { clearDirty('poll_dirty'); return true; })
+      .catch(function (err) {
+        markDirty('poll_dirty');
+        throw new Error('الاستفتاء اتحفظ في متصفحك بس، والنشر على جيت هاب فشل: ' + err.message);
+      });
   }
   function deletePoll(id) {
     if (!isAdmin()) return Promise.reject(new Error('الحذف للأدمن فقط.'));
+    var target = polls().filter(function (p) { return p.id === Number(id); })[0];
     write('polls', polls().filter(function (p) { return p.id !== Number(id); }));
+    if (target && target.isActive) return pushPoll(null).then(function () { return undefined; });
     return Promise.resolve();
   }
 
@@ -772,12 +997,29 @@
     }
     var ann = { id: Date.now(), title: title, text: text, updatedAt: new Date().toISOString() };
     write('announcement', ann);
-    return Promise.resolve(ann);
+    var gh = github();
+    if (!gh) { markDirty('announcement_dirty'); return Promise.resolve(ann); }
+    return gh.upsertTextFile('js/announcement.json',
+      JSON.stringify(ann, null, 2) + '\n', 'تحديث رسالة الأدمن')
+      .then(function () { clearDirty('announcement_dirty'); return ann; })
+      .catch(function (err) {
+        markDirty('announcement_dirty');
+        throw new Error('الرسالة اتحفظت في متصفحك بس، والحفظ على جيت هاب فشل: ' + err.message);
+      });
   }
   function deleteAnnouncement() {
     if (!isAdmin()) return Promise.reject(new Error('الحذف للأدمن فقط.'));
     localStorage.removeItem('joker_announcement');
-    return Promise.resolve();
+    var gh = github();
+    if (!gh) { markDirty('announcement_dirty'); return Promise.resolve(); }
+    return gh.upsertTextFile('js/announcement.json',
+      JSON.stringify({ deleted: true, updatedAt: new Date().toISOString() }, null, 2) + '\n',
+      'حذف رسالة الأدمن')
+      .then(function () { clearDirty('announcement_dirty'); })
+      .catch(function (err) {
+        markDirty('announcement_dirty');
+        throw new Error('الرسالة اتحذفت من متصفحك بس، والحذف على جيت هاب فشل: ' + err.message);
+      });
   }
 
   // ---------- رسائل الجمهور للأدمن ----------
@@ -817,7 +1059,6 @@
     write('messages', messages().filter(function (m) { return m.id !== Number(id); }));
     return Promise.resolve();
   }
-
   // ---------- بيانات تجريبية أول مرة ----------
   function seed() {
     if (read('seeded', false)) return Promise.resolve();
@@ -854,7 +1095,9 @@
     deleteSubject: deleteSubject,
     facultyCounts: facultyCounts,
     subjectCounts: subjectCounts,
-    ready: seed(),
+    githubConnected: githubConnected,
+    pushStructure: pushStructure,
+    ready: seed().then(loadRemote),
     currentUser: currentUser,
     isAdmin: isAdmin,
     register: register,
