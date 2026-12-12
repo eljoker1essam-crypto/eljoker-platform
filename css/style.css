@@ -583,3 +583,8 @@ tbody tr:hover { background: rgba(212,175,55,.08); }
   background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(212, 175, 55, 0.3);
   font-family: inherit;
 }
+
+/* خطوات عمل مفتاح جيت هاب في لوحة الأدمن */
+.github-steps { margin: 14px 0; color: var(--muted); line-height: 1.9; }
+.github-steps summary { cursor: pointer; color: var(--gold-bright); font-weight: 700; }
+.github-steps ol { margin: 8px 0; padding-inline-start: 22px; }
