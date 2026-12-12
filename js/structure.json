@@ -10,14 +10,6 @@
   ],
   "subjects": [
     {
-      "id": "math",
-      "facultyId": "science",
-      "name": "رياضة",
-      "icon": "∑",
-      "description": "",
-      "order": 1
-    },
-    {
       "id": "zoology",
       "facultyId": "science",
       "name": "علم حيوان",
