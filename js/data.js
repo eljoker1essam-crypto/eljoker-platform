@@ -73,5 +73,15 @@ window.JOKER_CATALOG = [
     "path": "files/file-mxl2d5oi.pdf",
     "date": "2026-12-12",
     "size": 222800
+  },
+  {
+    "id": "gh-mxl2gzz5-kok6",
+    "title": "تصنيف كامل",
+    "description": "",
+    "subjectId": "sub-mxkrc3v2-7rz9",
+    "category": "sections",
+    "path": "files/file-mxl2gzz5.pdf",
+    "date": "2026-12-12",
+    "size": 222800
   }
 ];
