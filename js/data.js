@@ -63,5 +63,15 @@ window.JOKER_CATALOG = [
     "path": "files/7-salah-nouh-samira-mxkrn05d.pdf",
     "date": "2026-12-12",
     "size": 456847
+  },
+  {
+    "id": "gh-mxl2d5oh-3x2u",
+    "title": "التصنيف كامل",
+    "description": "",
+    "subjectId": "sub-mxkrc3v2-7rz9",
+    "category": "sections",
+    "path": "files/file-mxl2d5oi.pdf",
+    "date": "2026-12-12",
+    "size": 222800
   }
 ];
