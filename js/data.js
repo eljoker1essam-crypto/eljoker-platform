@@ -53,5 +53,15 @@ window.JOKER_CATALOG = [
     "path": "files/6-samira-mxkqqzvq.pdf",
     "date": "2026-12-12",
     "size": 968508
+  },
+  {
+    "id": "gh-mxkrn05d-h2ov",
+    "title": "سكشن٧",
+    "description": "",
+    "subjectId": "food",
+    "category": "sections",
+    "path": "files/7-salah-nouh-samira-mxkrn05d.pdf",
+    "date": "2026-12-12",
+    "size": 456847
   }
 ];
