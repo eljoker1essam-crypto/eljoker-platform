@@ -58,20 +58,12 @@
       "order": 9
     },
     {
-      "id": "sub-mxkrerus-8mqx",
+      "id": "sub-mxkrg7dg-8whl",
       "facultyId": "science",
       "name": "كيمياء",
       "icon": "🧪",
       "description": "",
       "order": 10
-    },
-    {
-      "id": "sub-mxkrf4iv-4anb",
-      "facultyId": "science",
-      "name": "كيمياء",
-      "icon": "🧪",
-      "description": "",
-      "order": 11
     }
   ]
 }
